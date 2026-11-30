@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>대화기기 서비스 접수</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f4; --surface:#ffffff; --ink:#14303d; --muted:#5b707b; --line:#cfdadf;
+  --brand:#14303d; --on-brand:#ffffff; --signal:#f2a900; --on-signal:#2b2000; --err:#b3261e; --ok:#1d7a4d;
+  color-scheme: light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1a20; --surface:#16262e; --ink:#e6eef1; --muted:#93a8b1; --line:#2b414c;
+    --brand:#e6eef1; --on-brand:#0e1a20; --signal:#f2b52e; --on-signal:#2b2000; --err:#ff8a80; --ok:#6fd3a0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1a20; --surface:#16262e; --ink:#e6eef1; --muted:#93a8b1; --line:#2b414c;
+  --brand:#e6eef1; --on-brand:#0e1a20; --signal:#f2b52e; --on-signal:#2b2000; --err:#ff8a80; --ok:#6fd3a0;
+  color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;line-height:1.65;font-size:16px}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 56px;display:grid;grid-template-columns:5fr 7fr;gap:40px;align-items:start}
+@media (max-width:820px){.wrap{grid-template-columns:1fr;gap:24px;padding-top:20px}}
+.intro{position:sticky;top:24px}
+@media (max-width:820px){.intro{position:static}}
+.bubble{background:var(--brand);color:var(--on-brand);border-radius:22px 22px 22px 4px;padding:22px 24px;font-size:clamp(24px,4vw,34px);font-weight:700;line-height:1.35;letter-spacing:-.02em;max-width:420px}
+.reply{margin:14px 0 0 auto;width:fit-content;max-width:300px;background:var(--signal);color:var(--on-signal);border-radius:22px 22px 4px 22px;padding:12px 18px;font-weight:500;font-size:15px}
+.facts{margin:28px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.facts li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;font-size:15px}
+.facts span:first-child{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 22px;font-size:15px}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend,label.l{font-weight:500;font-size:15px;margin-bottom:6px;display:block;padding:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+input[type=text],input[type=tel],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.chip input:focus-visible+span{outline:3px solid var(--signal);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-block;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px}
+.chip input:checked+span{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.err{color:var(--err);font-size:13px;min-height:1em;margin-top:4px}
+.notice{border-left:4px solid var(--signal);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;font-size:14px;margin:0 0 20px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin-bottom:6px}
+.agree input{margin-top:5px;width:18px;height:18px;flex:none}
+button.go{width:100%;margin-top:14px;font:inherit;font-weight:700;font-size:17px;padding:14px;border:0;border-radius:10px;background:var(--signal);color:var(--on-signal);cursor:pointer}
+button.go:active{transform:translateY(1px)}
+button.ghost{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 16px;cursor:pointer}
+.ticket{display:none}
+.ticket.show{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ticket.show{animation:none}}
+.no{font-size:30px;font-weight:700;letter-spacing:.02em;margin:6px 0 2px;color:var(--ok)}
+dl{margin:18px 0 0;border-top:1px dashed var(--line)}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+dt{color:var(--muted);flex:none}
+dd{margin:0;text-align:right;word-break:break-all}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.exportbar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--muted)}
+button.ghost:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="intro" aria-label="안내">
+    <div class="bubble">펌프에 이상이 있나요?</div>
+    <div class="reply">기종과 증상을 알려 주시면 담당자가 확인해서 연락드려요.</div>
+    <ul class="facts">
+      <li><span>접수 후 연락</span><span>영업일 기준 1일 이내</span></li>
+      <li><span>대상 제품</span><span>의약품주입펌프</span></li>
+      <li><span>접수 방법</span><span>입고 · 택배 · 현장 점검</span></li>
+      <li><span>문의 전화</span><span>000-0000-0000</span></li>
+    </ul>
+  </section>
+
+  <section class="card" aria-label="서비스 접수">
+    <div id="formView">
+      <h1>서비스 접수</h1>
+      <p class="sub">병원·기관 정보와 기기 정보를 입력하고 접수하기를 누르세요.</p>
+      <div class="notice">환자에게 사용 중인 펌프에 이상이 있으면 먼저 다른 펌프로 교체해 주세요. 급한 경우에는 접수 대신 전화로 문의해 주세요.</div>
+      <div class="row">
+        <fieldset><label class="l" for="org">의료기관명</label><input id="org" type="text" autocomplete="organization"><div class="err" id="e-org"></div></fieldset>
+        <fieldset><label class="l" for="dept">부서 · 설치 위치</label><input id="dept" type="text" placeholder="예: 중환자실, 신생아실"></fieldset>
+      </div>
+      <div class="row">
+        <fieldset><label class="l" for="name">담당자 이름</label><input id="name" type="text" autocomplete="name"><div class="err" id="e-name"></div></fieldset>
+        <fieldset><label class="l" for="tel">연락처</label><input id="tel" type="tel" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"><div class="err" id="e-tel"></div></fieldset>
+      </div>
+      <div class="row">
+        <fieldset><label class="l" for="type">기종</label>
+          <select id="type"><option value="">선택하세요</option><option>DI-2000</option><option>DI-2000P</option><option>DI-2200</option><option>DI-4000</option><option>DS-3000 (시린지)</option><option>기타 · 모르겠어요</option></select>
+          <div class="err" id="e-type"></div></fieldset>
+        <fieldset><label class="l" for="model">일련번호</label><input id="model" type="text" placeholder="기기 뒷면 라벨 참고"><div class="hint">모르면 비워 두어도 돼요.</div></fieldset>
+      </div>
+      <fieldset><legend>증상</legend>
+        <div class="chips" id="sym">
+          <label class="chip"><input type="radio" name="sym" value="전원 · 배터리 문제"><span>전원 · 배터리 문제</span></label>
+          <label class="chip"><input type="radio" name="sym" value="알람이 계속 울림"><span>알람이 계속 울림</span></label>
+          <label class="chip"><input type="radio" name="sym" value="공기 감지 · 폐색 알람"><span>공기 감지 · 폐색 알람</span></label>
+          <label class="chip"><input type="radio" name="sym" value="유량 · 주입 오차"><span>유량 · 주입 오차</span></label>
+          <label class="chip"><input type="radio" name="sym" value="도어 · 센서 · 화면 이상"><span>도어 · 센서 · 화면 이상</span></label>
+          <label class="chip"><input type="radio" name="sym" value="파손 · 침수"><span>파손 · 침수</span></label>
+          <label class="chip"><input type="radio" name="sym" value="기타"><span>기타</span></label>
+        </div>
+        <div class="err" id="e-sym"></div>
+      </fieldset>
+      <fieldset><label class="l" for="desc">자세한 증상</label><textarea id="desc" placeholder="언제부터, 어떤 상황에서 발생하는지, 화면에 뜬 알람 문구가 있으면 함께 적어 주세요."></textarea><div class="hint">환자 이름 등 환자 개인정보는 적지 마세요.</div></fieldset>
+      <fieldset><legend>현재 기기 상태</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="use" value="사용 중지함" checked><span>사용 중지함</span></label>
+          <label class="chip"><input type="radio" name="use" value="사용 중 (예비 기기 없음)"><span>사용 중 (예비 기기 없음)</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>보증 기간</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="war" value="보증 기간 내"><span>보증 기간 내</span></label>
+          <label class="chip"><input type="radio" name="war" value="보증 기간 지남"><span>보증 기간 지남</span></label>
+          <label class="chip"><input type="radio" name="war" value="확인 필요" checked><span>모르겠어요</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>서비스 방법</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="way" value="직접 입고" checked><span>직접 입고</span></label>
+          <label class="chip"><input type="radio" name="way" value="현장 점검 요청"><span>현장 점검 요청</span></label>
+          <label class="chip"><input type="radio" name="way" value="택배 접수"><span>택배 발송</span></label>
+        </div>
+      </fieldset>
+      <label class="agree"><input type="checkbox" id="agree"><span>서비스 처리를 위해 이름과 연락처를 수집하는 데 동의합니다.</span></label>
+      <div class="err" id="e-agree"></div>
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><input id="hp" type="text" tabindex="-1" autocomplete="off"></div>
+      <button class="go" id="submit" type="button">접수하기</button>
+    </div>
+
+    <div class="ticket" id="ticket" aria-live="polite">
+      <h1>접수가 완료되었어요</h1>
+      <p class="sub">아래 접수번호를 보관해 주세요. 문의하실 때 필요해요.</p>
+      <div class="no" id="t-no"></div>
+      <dl id="t-list"></dl>
+      <div class="actions">
+        <button class="ghost" id="again" type="button">새로 접수하기</button>
+        <button class="ghost" id="print" type="button">접수증 인쇄</button>
+        <button class="ghost" id="sms" type="button">접수번호 문자로 저장</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  // 배포 후 Apps Script 웹 앱 주소를 아래 따옴표 안에 붙여 넣으세요 (README 3단계)
+  var ENDPOINT="https://script.google.com/macros/s/AKfycbzjkWtEJPQPfgur-gnEp3okUvLoW9xhsiT_AtGpe5Bdi2Zy68G-fcCh1wvSCElUOwhF/exec";
+  function pad(n){return String(n).padStart(2,"0")}
+  function kstNow(){return new Date(Date.now()+9*3600*1000)}
+  function nowStamp(){return kstNow().toISOString().slice(0,19).replace("T"," ")}
+  function makeNo(){
+    var d=kstNow(), al="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s="";
+    for(var i=0;i<4;i++) s+=al[Math.floor(Math.random()*al.length)];
+    return "DH-"+String(d.getUTCFullYear()).slice(2)+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+"-"+s;
+  }
+  var $=function(id){return document.getElementById(id)};
+  function val(id){return $(id).value.trim()}
+  function setErr(id,msg){$(id).textContent=msg||""}
+  function checked(name){var el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:""}
+
+  function validate(){
+    var ok=true;
+    setErr("e-org",val("org")?"":"의료기관명을 입력해 주세요."); if(!val("org")) ok=false;
+    setErr("e-name",val("name")?"":"이름을 입력해 주세요."); if(!val("name")) ok=false;
+    var tel=val("tel").replace(/[^0-9]/g,"");
+    var telOk=tel.length>=9&&tel.length<=11;
+    setErr("e-tel",telOk?"":"연락처를 숫자로 9~11자리 입력해 주세요."); if(!telOk) ok=false;
+    setErr("e-type",$("type").value?"":"기종을 선택해 주세요."); if(!$("type").value) ok=false;
+    setErr("e-sym",checked("sym")?"":"증상을 하나 선택해 주세요."); if(!checked("sym")) ok=false;
+    setErr("e-agree",$("agree").checked?"":"개인정보 수집에 동의해 주세요."); if(!$("agree").checked) ok=false;
+    return ok;
+  }
+
+  function showTicket(rec){
+    $("t-no").textContent=rec.no; window.__rec=rec;
+    var rows=[["접수 일시",rec.at],["의료기관",rec.org+" / "+rec.dept],["담당자",rec.name],["연락처",rec.tel],["기종 / 일련번호",rec.type+" / "+rec.model],["증상",rec.sym],["상세 내용",rec.desc],["기기 상태",rec.use],["보증",rec.war],["서비스 방법",rec.way]];
+    var dl=$("t-list"); dl.innerHTML="";
+    rows.forEach(function(r){
+      var div=document.createElement("div"), dt=document.createElement("dt"), dd=document.createElement("dd");
+      dt.textContent=r[0]; dd.textContent=r[1]; div.appendChild(dt); div.appendChild(dd); dl.appendChild(div);
+    });
+    $("formView").style.display="none";
+    $("ticket").classList.add("show");
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  $("submit").addEventListener("click",async function(){
+    if(!validate()) return;
+    var btn=$("submit"); btn.disabled=true; btn.textContent="접수 중...";
+    var f={org:val("org"),dept:val("dept"),name:val("name"),tel:val("tel"),type:$("type").value,model:val("model"),sym:checked("sym"),desc:val("desc"),use:checked("use"),war:checked("war"),way:checked("way")};
+    try{
+      if(ENDPOINT.indexOf("https://script.google.com/")!==0) throw new Error("접수 주소가 아직 설정되지 않았어요. 담당자에게 문의해 주세요.");
+      var no=makeNo(), at=nowStamp();
+      var payload=Object.assign({},f,{no:no,at:at,agree:true,website:$("hp").value});
+      await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+      showTicket({no:no,at:at,org:f.org,dept:f.dept||"미입력",name:f.name,tel:f.tel,type:f.type,model:f.model||"미입력",sym:f.sym,desc:f.desc||"없음",use:f.use,war:f.war,way:f.way});
+    }catch(e){
+      setErr("e-agree",(e&&e.message)||"접수하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }finally{
+      btn.disabled=false; btn.textContent="접수하기";
+    }
+  });
+
+  $("again").addEventListener("click",function(){
+    ["org","dept","name","tel","model","desc"].forEach(function(id){$(id).value=""});
+    $("type").value=""; $("agree").checked=false;
+    var s=document.querySelector('input[name="sym"]:checked'); if(s) s.checked=false;
+    $("ticket").classList.remove("show");
+    $("formView").style.display="block";
+  });
+  $("print").addEventListener("click",function(){window.print()});
+  $("sms").addEventListener("click",function(){
+    var r=window.__rec; if(!r) return;
+    var num=r.tel.replace(/[^0-9]/g,"");
+    var body="[대화기기 서비스 접수] 접수번호 "+r.no+" / "+r.type+" / "+r.sym+" 접수되었습니다.";
+    window.location.href="sms:"+num+"?&body="+encodeURIComponent(body);
+  });
+})();
+</script>
+</body>
+</html>
