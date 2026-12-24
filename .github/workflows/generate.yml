@@ -2,7 +2,7 @@ name: AI 이미지 생성
 on:
   push:
     branches: [ai-image]
-    paths: [request.json]
+    paths: [request.json, generate.py, .github/workflows/generate.yml]
 permissions:
   contents: write
 concurrency:
@@ -16,8 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -q "diffusers<1" "transformers<5" accelerate safetensors pillow
+      - run: pip install -q torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q --only-binary :all: diffusers==0.43.0 transformers==5.27.1 accelerate==1.16.0 huggingface-hub==2.8.0 safetensors==0.8.0 pillow==13.0.0 numpy==2.5.5
       - run: python generate.py
       - name: 결과 저장
         run: |
